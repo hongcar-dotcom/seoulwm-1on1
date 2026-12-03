@@ -251,7 +251,7 @@ const SURVEY = {
     ] },
   ] },
 };
-const TITLE_RANK =['센터장','지점장','이사','부장','차장','과장','대리','주임','사원','계약직'];
+const TITLE_RANK = ['센터장','지점장','이사','업무팀장','팀장','부장','차장','과장','대리','주임','사원'];
 
 const te = new TextEncoder(), td = new TextDecoder();
 const $ = s => document.querySelector(s);
@@ -394,7 +394,10 @@ async function hydrateAdmin() {
 }
 
 const rank = t => { const i = TITLE_RANK.indexOf((t || '').trim()); return i < 0 ? 99 : i; };
-const sortedDir = () => [...S.dir].sort((a, b) => rank(a.title) - rank(b.title) || a.name.localeCompare(b.name, 'ko'));
+// 영업직 → 업무직 → 미지정 순, 그 안에서 직급순
+const KIND_ORDER = { sales: 0, ops: 1 };
+const kindOrd = p => KIND_ORDER[p.kind] ?? 2;
+const sortedDir = () => [...S.dir].sort((a, b) => kindOrd(a) - kindOrd(b) || rank(a.title) - rank(b.title) || a.name.localeCompare(b.name, 'ko'));
 const sortEntries = arr => arr.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
 
 const WD = ['일','월','화','수','목','금','토'];
@@ -426,7 +429,7 @@ function surveyFormHTML(st) {
   const def = SURVEY[st.kind], a = st.answers || {};
   return `<form class="compose" id="surveyForm" autocomplete="off">
     <h3>${ROUND}년 연말 면담 사전 질문 <span class="chip gray">${def.label}</span>
-      <button type="button" class="btn ghost sm" data-act="survey-kind" data-id="">구분 바꾸기</button></h3>
+      ${S.profile?.kind ? '' : '<button type="button" class="btn ghost sm" data-act="survey-kind" data-id="">구분 바꾸기</button>'}</h3>
     <p class="desc">편하게 적어 주세요. 센터장님만 볼 수 있어요. 비워 둔 항목은 면담 때 이야기해도 괜찮아요.</p>
     ${def.sections.map(sec => `<div class="sec"><div class="sec-t">${esc(sec.t)}${sec.note ? ` <small>${esc(sec.note)}</small>` : ''}</div>
       <div class="${sec.qs.every(q => q.type === 'num') ? 'numgrid' : ''}">${sec.qs.map(q => qHTML(q, a[q.k])).join('')}</div></div>`).join('')}
@@ -482,7 +485,7 @@ function renderAdmin() {
       ((S.surveys[p.id] || []).some(x => x.round === ROUND) ? ' <span class="chip ok">사전 답변</span>' : '');
     return `<button class="staff-btn ${p.id === S.sel ? 'on' : ''}" data-act="sel" data-id="${p.id}">
       <div><span class="nm">${esc(p.name)}</span><span class="tt">${esc(p.title)}</span>${noPw}</div>
-      <div class="mt">${meta}</div></button>`;
+      <div class="mt">${staffTags(p) ? esc(staffTags(p)) + ' · ' : '<span style="color:var(--red)">구분 미지정</span> · '}${meta}</div></button>`;
   }).join('');
 
   let main;
@@ -506,7 +509,7 @@ function renderAdmin() {
       </form>` : '';
     main = `<div class="panel">
       <div class="head">
-        <div><h2>${esc(sel.name)}<small>${esc(sel.title)}</small></h2>
+        <div><h2>${esc(sel.name)}<small>${esc(sel.title)}</small>${staffTags(sel) ? ` <span class="chip gray" style="vertical-align:5px">${esc(staffTags(sel))}</span>` : ''}</h2>
           <div class="sub">${st.pwSalt ? `${esc(sel.name)} ${esc(sel.title)}님 비밀번호로 이 기록만 열람할 수 있어요.` : `비밀번호를 정해 줘야 ${esc(sel.name)} ${esc(sel.title)}님이 기록을 볼 수 있어요.`}</div></div>
         <div class="sp"></div>
         <div class="acts">
@@ -666,15 +669,23 @@ async function pwTaken(pw, exceptId) {
   return (await Promise.all(checks)).some(Boolean);
 }
 
+const KIND_LABEL = { sales: '영업직', ops: '업무직' };
+const radios = (name, opts, cur) => `<div class="opts">${opts.map(([v, l]) =>
+  `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}" ${cur === v ? 'checked' : ''}><b>${esc(l)}</b></label>`).join('')}</div>`;
 const staffForm = (p = {}) => `<div class="row2">
   <label class="field"><span>이름</span><input class="input" name="name" value="${esc(p.name || '')}" required></label>
-  <label class="field"><span>직급</span><input class="input" name="title" value="${esc(p.title || '')}" placeholder="예: 대리" required></label></div>`;
+  <label class="field"><span>직급</span><input class="input" name="title" value="${esc(p.title || '')}" placeholder="예: 대리, 업무팀장" required></label></div>
+  <div class="row2">
+  <div class="field"><span>구분</span>${radios('kind', [['sales', '영업직'], ['ops', '업무직']], p.kind)}</div>
+  <div class="field"><span>고용 형태</span>${radios('emp', [['정규직', '정규직'], ['계약직', '계약직']], p.emp)}</div></div>`;
+const readStaffForm = f => ({ name: f.name.value.trim(), title: f.title.value.trim(), kind: f.kind.value || '', emp: f.emp.value || '' });
+const staffTags = p => [KIND_LABEL[p.kind], p.emp].filter(Boolean).join(' · ');
 
 const ACTIONS = {
   logout,
   survey() {
     const sv = S.surveys.find(x => x.round === ROUND);
-    S.surveyEdit = sv ? { kind: sv.kind, answers: sv.answers } : { kind: '', answers: {} };
+    S.surveyEdit = sv ? { kind: sv.kind, answers: sv.answers } : { kind: S.profile.kind || '', answers: {} };
     render();
   },
   'survey-kind'(k) { S.surveyEdit = { kind: k || '', answers: k === S.surveyEdit?.kind ? S.surveyEdit.answers : {} }; render(); },
@@ -691,13 +702,13 @@ const ACTIONS = {
   'add-staff'() {
     modal({ title: '직원 추가', html: staffForm() + `<label class="field"><span>비밀번호 <small style="display:inline;color:var(--faint)">(나중에 정해도 돼요)</small></span><input class="input" name="pw" type="text"><small>직원에게 직접 알려 주세요. 4자 이상.</small></label>`, ok: '추가',
       onOk: async f => {
-        const name = f.name.value.trim(), title = f.title.value.trim(), pw = f.pw.value;
+        const info = readStaffForm(f), { name, title } = info, pw = f.pw.value;
         if (pw && pw.length < 4) fail('비밀번호는 4자 이상으로 정해 주세요.');
         if (pw && await pwTaken(pw)) fail('이미 다른 사람이 쓰는 비밀번호예요. 다른 걸로 정해 주세요.');
         const id = uid(), raw = rand(32), key = await importRaw(raw);
-        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, { name, title }) };
+        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, info) };
         if (pw) { rec.pwSalt = toB64(rand(16)); rec.wrapPw = await seal(await derive(pw, rec.pwSalt), raw); }
-        const dir = [...S.dir, { id, name, title, createdAt: new Date().toISOString() }];
+        const dir = [...S.dir, { id, ...info, createdAt: new Date().toISOString() }];
         const dirBox = await sealJSON(S.M, dir);
         await commit('add staff', n => { n.dir = dirBox; n.staff[id] = rec; n.entries[id] = []; });
         S.sel = id; render(); toast(`${name} ${title}님을 추가했어요`);
@@ -707,9 +718,9 @@ const ACTIONS = {
     const p = S.dir.find(x => x.id === S.sel), id = p.id;
     modal({ title: '직원 정보 수정', html: staffForm(p), ok: '저장',
       onOk: async f => {
-        const name = f.name.value.trim(), title = f.title.value.trim();
-        const dirBox = await sealJSON(S.M, S.dir.map(x => x.id === id ? { ...x, name, title } : x));
-        const prof = await sealJSON(S.keys[id].key, { name, title });
+        const info = readStaffForm(f);
+        const dirBox = await sealJSON(S.M, S.dir.map(x => x.id === id ? { ...x, ...info } : x));
+        const prof = await sealJSON(S.keys[id].key, info);
         await commit('edit staff', n => { n.dir = dirBox; n.staff[id].profile = prof; });
         toast('수정했어요');
       } });
