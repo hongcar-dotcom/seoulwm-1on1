@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>서울WM센터 1:1 면담</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--red:#BE1F24;--red-weak:#FBEDED;--slate:#424E62;--ink:#191F28;--sub:#6B7684;--faint:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* 공통 */
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--red);font-size:13px;letter-spacing:.02em}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:600}
+.field>small{display:block;font-size:12px;color:var(--faint);margin-top:6px}
+.input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff;outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--slate)}
+textarea.input{resize:vertical;min-height:120px;line-height:1.65}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:600;background:var(--bg);color:var(--ink);white-space:nowrap;transition:filter .15s}
+.btn:hover{filter:brightness(.96)}
+.btn.primary{background:var(--red);color:#fff}
+.btn.dark{background:var(--slate);color:#fff}
+.btn.ghost{background:transparent;color:var(--sub);padding:8px 12px}
+.btn.ghost:hover{background:var(--bg);filter:none}
+.btn.danger{background:transparent;color:var(--red)}
+.btn.danger-fill{background:var(--red);color:#fff}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--red-weak);color:var(--red);vertical-align:2px}
+.chip.gray{background:var(--bg);color:var(--sub)}
+
+/* 로그인 */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:40px 32px 32px;box-shadow:0 10px 40px rgba(25,31,40,.06)}
+.login h1{font-size:25px;margin:14px 0 6px;letter-spacing:-.02em;line-height:1.35}
+.login p.lead{margin:0 0 26px;color:var(--sub);font-size:14px}
+.login .foot{margin-top:22px;font-size:12px;color:var(--faint);text-align:center}
+
+/* 상단바 */
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{max-width:1160px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:8px}
+.top-title{font-weight:700;font-size:16px;margin-left:6px;letter-spacing:-.01em}
+.top .sp{flex:1}
+
+/* 관리자 레이아웃 */
+.wrap{max-width:1160px;margin:0 auto;padding:24px;display:grid;grid-template-columns:290px 1fr;gap:20px;align-items:start}
+.side{background:#fff;border-radius:20px;padding:18px 12px;position:sticky;top:80px}
+.side h2{font-size:13px;color:var(--sub);margin:2px 10px 10px;font-weight:600}
+.staff-btn{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:14px;padding:12px 14px;margin-bottom:2px;transition:background .12s}
+.staff-btn:hover{background:var(--bg)}
+.staff-btn.on{background:var(--red-weak)}
+.staff-btn .nm{font-weight:700;font-size:16px}
+.staff-btn .tt{color:var(--sub);font-weight:500;font-size:14px;margin-left:4px}
+.staff-btn .mt{font-size:12.5px;color:var(--faint);margin-top:2px}
+.side .add{margin:10px 2px 2px;width:calc(100% - 4px);background:transparent;border:1px dashed #CDD1D6;color:var(--sub)}
+.main{min-width:0}
+.panel{background:#fff;border-radius:20px;padding:28px}
+.empty{text-align:center;color:var(--sub);padding:70px 20px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.banner{background:#FFF6E5;color:#8A5A00;border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:14px;display:flex;align-items:center;gap:10px}
+.banner .sp{flex:1}
+.head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.head h2{font-size:24px;margin:0;letter-spacing:-.02em}
+.head h2 small{font-size:16px;color:var(--sub);font-weight:500;margin-left:6px}
+.head .sub{color:var(--sub);font-size:14px;margin-top:4px}
+.head .sp{flex:1}
+.head .acts{display:flex;gap:4px;flex-wrap:wrap}
+.divider{height:1px;background:var(--line);margin:22px 0}
+
+/* 작성 폼 */
+.compose{background:var(--bg);border-radius:16px;padding:22px;margin-bottom:22px}
+.compose h3{margin:0 0 16px;font-size:16px}
+.compose .input{background:#fff}
+.compose .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* 상담 기록 */
+.list-title{font-size:14px;color:var(--sub);font-weight:600;margin:0 0 12px}
+.entry{border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:12px}
+.entry-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.entry-h .dt{font-weight:700;font-size:14px;color:var(--red)}
+.entry-h .tp{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.entry-h .sp{flex:1}
+.entry .blk{margin-top:14px}
+.entry .lb{font-size:12px;font-weight:700;color:var(--faint);margin-bottom:3px}
+.entry .tx{white-space:pre-wrap;word-break:break-word}
+.entry .nx{margin-top:14px;font-size:13.5px;color:var(--slate);background:var(--bg);display:inline-block;padding:5px 12px;border-radius:999px}
+
+/* 직원 화면 */
+.solo{max-width:760px;margin:0 auto;padding:28px 24px 60px}
+.solo .hello{margin:8px 0 22px}
+.solo .hello h1{font-size:26px;margin:0;letter-spacing:-.02em}
+.solo .hello p{margin:6px 0 0;color:var(--sub);font-size:14px}
+.solo .entry{background:#fff;border:0}
+
+/* 다이얼로그 */
+dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(25,31,40,.45)}
+.dlg{padding:26px 26px 20px}
+.dlg h3{margin:0 0 6px;font-size:19px}
+.dlg .desc{color:var(--sub);font-size:14px;margin:0 0 18px}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.dlg ol{padding-left:18px;margin:0 0 16px;color:var(--sub);font-size:13.5px}
+.dlg ol li{margin-bottom:4px}
+.dlg a{color:var(--slate)}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.6);display:grid;place-items:center;z-index:40;font-weight:600;color:var(--slate)}
+
+@media (max-width:780px){
+  .wrap{grid-template-columns:1fr;padding:16px}
+  .side{position:static}
+  .panel{padding:20px}
+  .row2{grid-template-columns:1fr}
+  .top-in{padding:10px 16px}
+  .top .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<section id="login" class="login">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="brand"><i></i>유진투자증권 서울WM센터</div>
+    <h1>1:1 면담 기록</h1>
+    <p class="lead">센터장님과 나만 볼 수 있는 면담 기록이에요.<br>받은 비밀번호를 입력해 주세요.</p>
+    <label class="field"><span>비밀번호</span>
+      <input class="input" type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="btn primary block" id="loginBtn">들어가기</button>
+    <div class="err" id="loginErr"></div>
+    <div class="foot">기록은 암호화되어 저장되며, 비밀번호 없이는 누구도 열어볼 수 없어요.</div>
+  </form>
+</section>
+
+<!-- 앱 -->
+<section id="app" class="hidden"></section>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<div class="busy hidden" id="busy">처리 중…</div>
+
+<script>
+'use strict';
+// 저장소 주소는 접속 주소(아이디.github.io/저장소명)에서 자동으로 알아냄 → 저장소를 다른 계정으로 이전해도 그대로 동작
+const REPO = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return m && seg ? `${m[1]}/${seg}` : 'eunsik3451/seoulwm-1on1';
+})();
+const PATH = 'data/db.json';
+const BRANCH = 'main';
+const ITER = 250000;               // PBKDF2 반복 횟수
+const IDLE_MS = 10 * 60 * 1000;    // 10분 동안 조작 없으면 자동 로그아웃
+const API = `https://api.github.com/repos/${REPO}/contents/${PATH}`;
+const TITLE_RANK = ['센터장','지점장','이사','부장','차장','과장','대리','주임','사원','계약직'];
+
+const te = new TextEncoder(), td = new TextDecoder();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fail = m => { throw new Error(m); };
+
+/* ---------- 암호화 ---------- */
+const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const uid = () => [...rand(8)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+async function derive(pw, saltB64) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(saltB64), iterations: ITER, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const importRaw = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(key, u8) {
+  const iv = rand(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, u8));
+  return { iv: toB64(iv), ct: toB64(ct) };
+}
+async function unseal(key, box) {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, key, fromB64(box.ct)));
+}
+const sealJSON = (k, o) => seal(k, te.encode(JSON.stringify(o)));
+const unsealJSON = async (k, b) => JSON.parse(td.decode(await unseal(k, b)));
+async function tryPw(pw, salt, box) { try { return await unseal(await derive(pw, salt), box); } catch { return null; } }
+
+/* ---------- GitHub 저장소 ---------- */
+let db = null, sha = null, S = null;
+
+async function fetchDB(token) {
+  const h = { Accept: 'application/vnd.github+json' };
+  if (token) h.Authorization = 'Bearer ' + token;
+  try {
+    const r = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: h, cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      let text;
+      if (j.content) text = td.decode(fromB64(j.content.replace(/\s/g, '')));
+      else text = await (await fetch(`${API}?ref=${BRANCH}`, { headers: { ...h, Accept: 'application/vnd.github.raw' }, cache: 'no-store' })).text();
+      db = JSON.parse(text); sha = j.sha; return;
+    }
+  } catch (e) { /* 아래 정적 파일로 대체 */ }
+  const r = await fetch(`./${PATH}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) fail('기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+  db = await r.json(); sha = null;
+}
+
+async function putDB(next, msg, token) {
+  if (!token) fail('아직 GitHub 연결이 안 돼 있어 저장할 수 없어요. 위쪽 [GitHub 연결]에서 먼저 연결해 주세요.');
+  const h = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
+  if (!sha) {
+    const r = await fetch(`${API}?ref=${BRANCH}`, { headers: h, cache: 'no-store' });
+    if (r.ok) sha = (await r.json()).sha;
+  }
+  const body = { message: msg, content: toB64(te.encode(JSON.stringify(next, null, 1))), sha, branch: BRANCH };
+  const r = await fetch(API, { method: 'PUT', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) fail('다른 창에서 먼저 수정된 것 같아요. 새로고침한 뒤 다시 시도해 주세요.');
+  if (r.status === 401 || r.status === 403 || r.status === 404) fail('GitHub 토큰이 만료됐거나 권한이 없어요. [GitHub 연결]에서 다시 등록해 주세요.');
+  if (!r.ok) fail('저장하지 못했어요 (' + r.status + ')');
+  sha = (await r.json()).content.sha;
+}
+
+// 바뀐 내용을 복사본에 적용 → 저장 성공 시에만 반영
+async function commit(msg, mutate, token = S.token) {
+  const next = structuredClone(db);
+  await mutate(next);
+  await putDB(next, msg, token);
+  db = next;
+  await hydrateAdmin();
+  render();
+}
+
+/* ---------- 로그인 ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#pw').value, btn = $('#loginBtn');
+  $('#loginErr').textContent = '';
+  btn.disabled = true; btn.textContent = '확인 중…';
+  try {
+    await fetchDB();
+    const cands = Object.entries(db.staff).filter(([, s]) => s.pwSalt);
+    const [m, ...hits] = await Promise.all([
+      tryPw(pw, db.master.salt, db.master.check),
+      ...cands.map(([, s]) => tryPw(pw, s.pwSalt, s.wrapPw)),
+    ]);
+    if (m) {
+      await enterAdmin(await derive(pw, db.master.salt));
+    } else {
+      const i = hits.findIndex(Boolean);
+      if (i < 0) fail('비밀번호가 맞지 않아요.');
+      await enterStaff(cands[i][0], hits[i]);
+    }
+    $('#pw').value = '';
+    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+    startIdle();
+  } catch (err) {
+    $('#loginErr').textContent = err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '들어가기';
+  }
+});
+
+function logout() { S = null; db = null; location.reload(); }
+let idleT;
+function startIdle() {
+  const reset = () => { clearTimeout(idleT); idleT = setTimeout(logout, IDLE_MS); };
+  ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, reset, { passive: true }));
+  reset();
+}
+
+/* ---------- 센터장 ---------- */
+async function enterAdmin(M) {
+  S = { role: 'admin', M, token: null, dir: [], keys: {}, entries: {}, sel: null, composing: null };
+  if (db.master.token) {
+    try { S.token = await unsealJSON(M, db.master.token); } catch {}
+  }
+  if (S.token) { try { await fetchDB(S.token); } catch {} }
+  await hydrateAdmin();
+  S.sel = sortedDir()[0]?.id || null;
+  render();
+}
+
+async function hydrateAdmin() {
+  if (!S || S.role !== 'admin') return;
+  S.dir = await unsealJSON(S.M, db.dir);
+  const keys = {}, entries = {};
+  for (const p of S.dir) {
+    const raw = S.keys[p.id]?.raw || await unseal(S.M, db.staff[p.id].wrapM);
+    keys[p.id] = { raw, key: S.keys[p.id]?.key || await importRaw(raw) };
+    entries[p.id] = sortEntries(await Promise.all((db.entries[p.id] || []).map(b => unsealJSON(keys[p.id].key, b))));
+  }
+  S.keys = keys; S.entries = entries;
+  if (S.sel && !S.dir.find(p => p.id === S.sel)) S.sel = sortedDir()[0]?.id || null;
+}
+
+const rank = t => { const i = TITLE_RANK.indexOf((t || '').trim()); return i < 0 ? 99 : i; };
+const sortedDir = () => [...S.dir].sort((a, b) => rank(a.title) - rank(b.title) || a.name.localeCompare(b.name, 'ko'));
+const sortEntries = arr => arr.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+const WD = ['일','월','화','수','목','금','토'];
+function fmtDate(d) {
+  if (!d) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  const w = new Date(y, m - 1, dd).getDay();
+  return `${y}.${String(m).padStart(2, '0')}.${String(dd).padStart(2, '0')} (${WD[w]})`;
+}
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+function render() { S.role === 'admin' ? renderAdmin() : renderStaff(); }
+
+function topbar(right) {
+  return `<header class="top"><div class="top-in">
+    <div class="brand"><i></i><span class="hide-m">서울WM센터</span></div>
+    <div class="top-title">1:1 면담 기록</div><div class="sp"></div>${right}
+    <button class="btn ghost" data-act="logout">로그아웃</button></div></header>`;
+}
+
+function entryHTML(e, admin) {
+  return `<article class="entry">
+    <div class="entry-h"><span class="dt">${esc(fmtDate(e.date))}</span><span class="tp">${esc(e.topic || '면담')}</span><span class="sp"></span>
+      ${admin ? `<button class="btn ghost sm" data-act="edit-entry" data-id="${esc(e.id)}">수정</button><button class="btn ghost sm" data-act="del-entry" data-id="${esc(e.id)}">삭제</button>` : ''}
+    </div>
+    ${e.content ? `<div class="blk"><div class="lb">상담 내용</div><div class="tx">${esc(e.content)}</div></div>` : ''}
+    ${e.followup ? `<div class="blk"><div class="lb">합의 · 후속 조치</div><div class="tx">${esc(e.followup)}</div></div>` : ''}
+    ${e.nextDate ? `<div class="nx">다음 면담 예정 · ${esc(fmtDate(e.nextDate))}</div>` : ''}
+  </article>`;
+}
+
+function renderAdmin() {
+  const list = sortedDir();
+  const sel = list.find(p => p.id === S.sel);
+  const side = list.map(p => {
+    const es = S.entries[p.id] || [];
+    const meta = es.length ? `면담 ${es.length}회 · 최근 ${fmtDate(es[0].date).slice(0, 10)}` : '아직 면담 기록 없음';
+    const noPw = !db.staff[p.id].pwSalt ? ' <span class="chip">비밀번호 미설정</span>' : '';
+    return `<button class="staff-btn ${p.id === S.sel ? 'on' : ''}" data-act="sel" data-id="${p.id}">
+      <div><span class="nm">${esc(p.name)}</span><span class="tt">${esc(p.title)}</span>${noPw}</div>
+      <div class="mt">${meta}</div></button>`;
+  }).join('');
+
+  let main;
+  if (!sel) {
+    main = `<div class="panel empty"><b>등록된 직원이 없어요</b>왼쪽 아래 [+ 직원 추가]로 시작해 주세요.</div>`;
+  } else {
+    const es = S.entries[sel.id] || [];
+    const st = db.staff[sel.id];
+    const c = S.composing;
+    const form = c ? `<form class="compose" id="compose">
+        <h3>${c.id ? '상담일지 수정' : '새 상담일지'}</h3>
+        <div class="row2">
+          <label class="field"><span>면담일</span><input class="input" type="date" name="date" value="${esc(c.date || today())}" required></label>
+          <label class="field"><span>주제</span><input class="input" name="topic" value="${esc(c.topic || '')}" placeholder="예: 4분기 영업 목표 점검" required></label>
+        </div>
+        <label class="field"><span>상담 내용</span><textarea class="input" name="content" rows="7" placeholder="나눈 이야기를 적어 주세요">${esc(c.content || '')}</textarea></label>
+        <label class="field"><span>합의 · 후속 조치 <small style="display:inline;color:var(--faint);font-weight:500">(선택)</small></span><textarea class="input" name="followup" rows="3" style="min-height:80px" placeholder="서로 약속한 것, 다음까지 할 일">${esc(c.followup || '')}</textarea></label>
+        <label class="field" style="max-width:260px"><span>다음 면담 예정일 <small style="display:inline;color:var(--faint);font-weight:500">(선택)</small></span><input class="input" type="date" name="nextDate" value="${esc(c.nextDate || '')}"></label>
+        <div class="err" id="composeErr"></div>
+        <div class="acts"><button type="button" class="btn" data-act="cancel-compose">취소</button><button class="btn primary">저장</button></div>
+      </form>` : '';
+    main = `<div class="panel">
+      <div class="head">
+        <div><h2>${esc(sel.name)}<small>${esc(sel.title)}</small></h2>
+          <div class="sub">${st.pwSalt ? `${esc(sel.name)} ${esc(sel.title)}님 비밀번호로 이 기록만 열람할 수 있어요.` : `비밀번호를 정해 줘야 ${esc(sel.name)} ${esc(sel.title)}님이 기록을 볼 수 있어요.`}</div></div>
+        <div class="sp"></div>
+        <div class="acts">
+          <button class="btn ghost sm" data-act="set-pw">${st.pwSalt ? '비밀번호 변경' : '비밀번호 설정'}</button>
+          <button class="btn ghost sm" data-act="edit-staff">정보 수정</button>
+          <button class="btn ghost sm" data-act="del-staff">삭제</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      ${form || `<button class="btn primary" data-act="new-entry" style="margin-bottom:22px">+ 새 상담일지 작성</button>`}
+      <div class="list-title">지난 상담 ${es.length}건</div>
+      ${es.length ? es.map(e => entryHTML(e, true)).join('') : `<div class="empty" style="padding:40px 20px">아직 작성한 상담일지가 없어요.</div>`}
+    </div>`;
+  }
+
+  $('#app').innerHTML = topbar(`<button class="btn ghost" data-act="token">GitHub 연결${S.token ? '' : ' <span class="chip">필요</span>'}</button>
+      <button class="btn ghost hide-m" data-act="master-pw">내 비밀번호 변경</button>`) +
+    `<div class="wrap">
+      <aside class="side"><h2>직원 ${list.length}명</h2>${side}<button class="btn add block" data-act="add-staff">+ 직원 추가</button></aside>
+      <main class="main">
+        ${S.token ? '' : `<div class="banner"><span>아직 GitHub 연결이 안 돼 있어서 기록을 저장할 수 없어요. 처음 한 번만 연결하면 돼요.</span><span class="sp"></span><button class="btn sm dark" data-act="token">연결하기</button></div>`}
+        ${main}
+      </main></div>`;
+
+  const f = $('#compose');
+  if (f) {
+    f.addEventListener('submit', onComposeSubmit);
+    if (!S.composing.id) f.topic.focus();
+  }
+}
+
+async function onComposeSubmit(e) {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('.btn.primary');
+  const now = new Date().toISOString();
+  const prev = S.composing;
+  const entry = {
+    id: prev.id || uid(), date: f.date.value, topic: f.topic.value.trim(), content: f.content.value.trim(),
+    followup: f.followup.value.trim(), nextDate: f.nextDate.value, createdAt: prev.createdAt || now, updatedAt: now,
+  };
+  const sid = S.sel;
+  btn.disabled = true; btn.textContent = '저장 중…';
+  try {
+    const box = { id: entry.id, ...(await sealJSON(S.keys[sid].key, entry)) };
+    S.composing = null;
+    await commit(prev.id ? 'update entry' : 'add entry', n => {
+      const arr = n.entries[sid] || (n.entries[sid] = []);
+      const i = arr.findIndex(b => b.id === entry.id);
+      if (i >= 0) arr[i] = box; else arr.push(box);
+    });
+    toast(prev.id ? '수정했어요' : '상담일지를 저장했어요');
+  } catch (err) {
+    S.composing = { ...prev, ...entry, id: prev.id };
+    $('#composeErr') ? ($('#composeErr').textContent = err.message) : toast(err.message);
+    btn.disabled = false; btn.textContent = '저장';
+  }
+}
+
+/* ---------- 직원 ---------- */
+async function enterStaff(id, raw) {
+  const key = await importRaw(raw);
+  const profile = await unsealJSON(key, db.staff[id].profile);
+  const entries = sortEntries(await Promise.all((db.entries[id] || []).map(b => unsealJSON(key, b))));
+  S = { role: 'staff', id, profile, entries };
+  render();
+}
+
+function renderStaff() {
+  const { profile: p, entries: es } = S;
+  $('#app').innerHTML = topbar('') + `<div class="solo">
+    <div class="hello"><h1>${esc(p.name)} ${esc(p.title)}님의 면담 기록</h1>
+      <p>센터장님과 ${esc(p.name)} ${esc(p.title)}님만 볼 수 있어요. 지금까지 ${es.length}번 면담했어요.</p></div>
+    ${es.length ? es.map(e => entryHTML(e, false)).join('') : `<div class="panel empty"><b>아직 면담 기록이 없어요</b>센터장님이 상담일지를 작성하면 여기에서 볼 수 있어요.</div>`}
+  </div>`;
+}
+
+/* ---------- 다이얼로그 ---------- */
+function modal({ title, desc = '', html = '', ok = '확인', danger = false, onOk }) {
+  const d = $('#dlg');
+  d.innerHTML = `<form class="dlg" autocomplete="off"><h3>${esc(title)}</h3>${desc ? `<p class="desc">${desc}</p>` : ''}${html}
+    <div class="err" data-err></div>
+    <div class="dlg-act"><button type="button" class="btn" data-x>취소</button><button class="btn ${danger ? 'danger-fill' : 'primary'}" data-ok>${esc(ok)}</button></div></form>`;
+  const f = d.querySelector('form'), b = f.querySelector('[data-ok]');
+  f.querySelector('[data-x]').onclick = () => d.close();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    f.querySelector('[data-err]').textContent = '';
+    b.disabled = true; const t = b.textContent; b.textContent = '처리 중…';
+    try { await onOk(f); d.close(); }
+    catch (err) { f.querySelector('[data-err]').textContent = err.message; }
+    finally { b.disabled = false; b.textContent = t; }
+  };
+  d.showModal();
+  f.querySelector('input,textarea')?.focus();
+}
+
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+// 비밀번호가 다른 사람(관리자 포함) 것과 겹치는지 확인
+async function pwTaken(pw, exceptId) {
+  const checks = [tryPw(pw, db.master.salt, db.master.check),
+    ...Object.entries(db.staff).filter(([id, s]) => id !== exceptId && s.pwSalt).map(([, s]) => tryPw(pw, s.pwSalt, s.wrapPw))];
+  return (await Promise.all(checks)).some(Boolean);
+}
+
+const staffForm = (p = {}) => `<div class="row2">
+  <label class="field"><span>이름</span><input class="input" name="name" value="${esc(p.name || '')}" required></label>
+  <label class="field"><span>직급</span><input class="input" name="title" value="${esc(p.title || '')}" placeholder="예: 대리" required></label></div>`;
+
+const ACTIONS = {
+  logout,
+  sel(id) { S.sel = id; S.composing = null; render(); scrollTo({ top: 0 }); },
+  'new-entry'() { S.composing = {}; render(); },
+  'cancel-compose'() { S.composing = null; render(); },
+  'edit-entry'(id) { S.composing = { ...S.entries[S.sel].find(e => e.id === id) }; render(); scrollTo({ top: 0, behavior: 'smooth' }); },
+  'del-entry'(id) {
+    const e = S.entries[S.sel].find(x => x.id === id), sid = S.sel;
+    modal({ title: '상담일지를 삭제할까요?', desc: `${esc(fmtDate(e.date))} · ${esc(e.topic)}<br>삭제하면 되돌릴 수 없어요.`, ok: '삭제', danger: true,
+      onOk: async () => { await commit('delete entry', n => { n.entries[sid] = n.entries[sid].filter(b => b.id !== id); }); toast('삭제했어요'); } });
+  },
+  'add-staff'() {
+    modal({ title: '직원 추가', html: staffForm() + `<label class="field"><span>비밀번호 <small style="display:inline;color:var(--faint)">(나중에 정해도 돼요)</small></span><input class="input" name="pw" type="text"><small>직원에게 직접 알려 주세요. 4자 이상.</small></label>`, ok: '추가',
+      onOk: async f => {
+        const name = f.name.value.trim(), title = f.title.value.trim(), pw = f.pw.value;
+        if (pw && pw.length < 4) fail('비밀번호는 4자 이상으로 정해 주세요.');
+        if (pw && await pwTaken(pw)) fail('이미 다른 사람이 쓰는 비밀번호예요. 다른 걸로 정해 주세요.');
+        const id = uid(), raw = rand(32), key = await importRaw(raw);
+        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, { name, title }) };
+        if (pw) { rec.pwSalt = toB64(rand(16)); rec.wrapPw = await seal(await derive(pw, rec.pwSalt), raw); }
+        const dir = [...S.dir, { id, name, title, createdAt: new Date().toISOString() }];
+        const dirBox = await sealJSON(S.M, dir);
+        await commit('add staff', n => { n.dir = dirBox; n.staff[id] = rec; n.entries[id] = []; });
+        S.sel = id; render(); toast(`${name} ${title}님을 추가했어요`);
+      } });
+  },
+  'edit-staff'() {
+    const p = S.dir.find(x => x.id === S.sel), id = p.id;
+    modal({ title: '직원 정보 수정', html: staffForm(p), ok: '저장',
+      onOk: async f => {
+        const name = f.name.value.trim(), title = f.title.value.trim();
+        const dirBox = await sealJSON(S.M, S.dir.map(x => x.id === id ? { ...x, name, title } : x));
+        const prof = await sealJSON(S.keys[id].key, { name, title });
+        await commit('edit staff', n => { n.dir = dirBox; n.staff[id].profile = prof; });
+        toast('수정했어요');
+      } });
+  },
+  'del-staff'() {
+    const p = S.dir.find(x => x.id === S.sel), id = p.id, cnt = (S.entries[id] || []).length;
+    modal({ title: `${p.name} ${p.title}님을 삭제할까요?`, desc: `상담일지 ${cnt}건도 함께 삭제되고 되돌릴 수 없어요.`, ok: '삭제', danger: true,
+      html: `<label class="field"><span>확인을 위해 이름을 입력해 주세요</span><input class="input" name="confirm" placeholder="${esc(p.name)}"></label>`,
+      onOk: async f => {
+        if (f.confirm.value.trim() !== p.name) fail('이름이 일치하지 않아요.');
+        const dirBox = await sealJSON(S.M, S.dir.filter(x => x.id !== id));
+        await commit('delete staff', n => { n.dir = dirBox; delete n.staff[id]; delete n.entries[id]; });
+        toast('삭제했어요');
+      } });
+  },
+  'set-pw'() {
+    const p = S.dir.find(x => x.id === S.sel), id = p.id;
+    modal({ title: `${p.name} ${p.title}님 비밀번호`, desc: '정한 비밀번호는 직원에게 직접 알려 주세요. 이전 비밀번호는 더 이상 쓸 수 없어요.',
+      html: `<label class="field"><span>새 비밀번호</span><input class="input" name="pw" type="text" minlength="4" required><small>4자 이상. 다른 사람과 겹치지 않게 정해 주세요.</small></label>`, ok: '저장',
+      onOk: async f => {
+        const pw = f.pw.value;
+        if (pw.length < 4) fail('4자 이상으로 정해 주세요.');
+        if (await pwTaken(pw, id)) fail('이미 다른 사람이 쓰는 비밀번호예요. 다른 걸로 정해 주세요.');
+        const salt = toB64(rand(16));
+        const wrap = await seal(await derive(pw, salt), S.keys[id].raw);
+        await commit('set staff password', n => { n.staff[id].pwSalt = salt; n.staff[id].wrapPw = wrap; });
+        toast('비밀번호를 저장했어요');
+      } });
+  },
+  token() {
+    modal({ title: 'GitHub 연결', desc: `기록은 GitHub 저장소에 암호화되어 저장돼요. 저장하려면 토큰이 한 번 필요해요.${S.token ? '<br><b>지금 연결되어 있어요.</b> 토큰이 만료됐을 때만 다시 넣으면 돼요.' : ''}`,
+      html: `<ol>
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기</a> 열기</li>
+        <li>Repository access → <b>Only select repositories</b> → <b>${esc(REPO.split('/')[1])}</b></li>
+        <li>Permissions → <b>Contents: Read and write</b></li>
+        <li>생성된 토큰(github_pat_…)을 아래에 붙여넣기</li></ol>
+        <label class="field"><span>토큰</span><input class="input" name="tk" type="password" placeholder="github_pat_..." required></label>`,
+      ok: '연결',
+      onOk: async f => {
+        const tk = f.tk.value.trim();
+        const box = await sealJSON(S.M, tk);
+        await commit('connect github', n => { n.master.token = box; }, tk);
+        S.token = tk; render(); toast('GitHub에 연결했어요');
+      } });
+  },
+  'master-pw'() {
+    modal({ title: '센터장님 비밀번호 변경', desc: '바꾼 뒤에는 새 비밀번호로만 들어올 수 있어요. 잊어버리면 되찾을 수 없으니 꼭 기억해 주세요.',
+      html: `<label class="field"><span>현재 비밀번호</span><input class="input" name="cur" type="password" required></label>
+        <label class="field"><span>새 비밀번호</span><input class="input" name="pw" type="password" required><small>10자 이상 권장</small></label>
+        <label class="field"><span>새 비밀번호 확인</span><input class="input" name="pw2" type="password" required></label>`, ok: '변경',
+      onOk: async f => {
+        if (!await tryPw(f.cur.value, db.master.salt, db.master.check)) fail('현재 비밀번호가 맞지 않아요.');
+        const pw = f.pw.value;
+        if (pw.length < 8) fail('8자 이상으로 정해 주세요.');
+        if (pw !== f.pw2.value) fail('새 비밀번호가 서로 달라요.');
+        if (await pwTaken(pw)) fail('직원 비밀번호와 겹쳐요. 다른 걸로 정해 주세요.');
+        const salt = toB64(rand(16)), M2 = await derive(pw, salt);
+        const master = { salt, check: await seal(M2, te.encode('ok')) };
+        if (S.token) master.token = await sealJSON(M2, S.token);
+        const dirBox = await sealJSON(M2, S.dir);
+        const wraps = {};
+        for (const p of S.dir) wraps[p.id] = await seal(M2, S.keys[p.id].raw);
+        const oldM = S.M;
+        S.M = M2;
+        try {
+          await commit('change master password', n => { n.master = master; n.dir = dirBox; for (const id in wraps) n.staff[id].wrapM = wraps[id]; });
+        } catch (err) { S.M = oldM; throw err; }
+        toast('비밀번호를 바꿨어요');
+      } });
+  },
+};
+
+$('#app').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const fn = ACTIONS[t.dataset.act];
+  if (fn) fn(t.dataset.id);
+});
+</script>
+</body>
+</html>
