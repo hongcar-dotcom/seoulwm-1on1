@@ -17,8 +17,11 @@
  },
  "staff": {
   "30c1ad2ac11eff41": {
-   "pwSalt": null,
-   "wrapPw": null,
+   "pwSalt": "IU24k16nHwzCKeDko1r48w==",
+   "wrapPw": {
+    "iv": "OiyGaD4/u9sT+5v2",
+    "ct": "CBEQY4lLwquGpgKvlLXNDrsr+jH9wMeul5jNkyoGMfjgCf59Rq/jYm2deZwVGnEf"
+   },
    "wrapM": {
     "iv": "VgLnwVCNWxmV/ulp",
     "ct": "MSRq7Sbj3OmS03S+u8RWHhWUuYz0S5/wfpS1DBlka1tXYAmHXDnkwUjDMl2lY8+U"
@@ -26,17 +29,6 @@
    "profile": {
     "iv": "YNKWEp4BmWrN81UJ",
     "ct": "hYmDP4eahhO+vhffSj98UB5yBk7zV5CjJTEUmGhqdVmWqJbwcqTI6vXeCbkhkKogi2N/DAs="
-   },
-   "invite": {
-    "salt": "D5GPRJVk3vN7tWj9xgTeZw==",
-    "wrap": {
-     "iv": "7CVTKe5OnOcHE9MI",
-     "ct": "KCpyPiYDNi6ULH/8qaYa12jgfoWyxvB3KSrKqOlPuv3EaFOaXwq1ugIgRjO0PuGU"
-    },
-    "codeBox": {
-     "iv": "xzRzFyJBZoOSowdy",
-     "ct": "qM+4sfmMs2NvkfyEIYVoOlk9HyTBtCBdSA8="
-    }
    },
    "tokenBox": {
     "iv": "HNLZB/+AMWGYOVoe",
