@@ -136,6 +136,9 @@ textarea.input{resize:vertical;min-height:120px;line-height:1.65}
 .solo .compose{background:#fff}
 .solo .compose .input{background:#FAFBFC}
 
+.code{font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--bg);border-radius:14px;padding:16px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.msg{white-space:pre-wrap;font-family:inherit;font-size:13px;color:var(--sub);background:#FAFBFC;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+
 /* 직원 화면 */
 .solo{max-width:760px;margin:0 auto;padding:28px 24px 60px}
 .solo .hello{margin:8px 0 22px}
@@ -179,8 +182,8 @@ dialog::backdrop{background:rgba(25,31,40,.45)}
   <form class="login-card" id="loginForm" autocomplete="off">
     <div class="brand"><i></i>유진투자증권 서울WM센터</div>
     <h1>1:1 면담 기록</h1>
-    <p class="lead">센터장님과 나만 볼 수 있는 면담 기록이에요.<br>받은 비밀번호를 입력해 주세요.</p>
-    <label class="field"><span>비밀번호</span>
+    <p class="lead">센터장님과 나만 볼 수 있는 면담 기록이에요.<br>처음이라면 센터장님께 받은 <b>초대 코드</b>를 입력해 주세요.</p>
+    <label class="field"><span>비밀번호 또는 초대 코드</span>
       <input class="input" type="password" id="pw" autocomplete="current-password" required></label>
     <button class="btn primary block" id="loginBtn">들어가기</button>
     <div class="err" id="loginErr"></div>
@@ -280,6 +283,10 @@ async function unseal(key, box) {
 }
 const sealJSON = (k, o) => seal(k, te.encode(JSON.stringify(o)));
 const unsealJSON = async (k, b) => JSON.parse(td.decode(await unseal(k, b)));
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 헷갈리는 0/O, 1/I 제외
+const genCode = () => [...rand(8)].map(b => CODE_CHARS[b % CODE_CHARS.length]).join('');
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmtCode = c => `${c.slice(0, 4)}-${c.slice(4)}`;
 async function tryPw(pw, salt, box) { try { return await unseal(await derive(pw, salt), box); } catch { return null; } }
 
 /* ---------- GitHub 저장소 ---------- */
@@ -337,17 +344,23 @@ $('#loginForm').addEventListener('submit', async e => {
   try {
     await fetchDB();
     const cands = Object.entries(db.staff).filter(([, s]) => s.pwSalt);
-    const [m, ...hits] = await Promise.all([
+    const invs = Object.entries(db.staff).filter(([, s]) => s.invite);
+    const code = normCode(pw);
+    const [m, ...rest] = await Promise.all([
       tryPw(pw, db.master.salt, db.master.check),
       ...cands.map(([, s]) => tryPw(pw, s.pwSalt, s.wrapPw)),
+      ...invs.map(([, s]) => code.length === 8 ? tryPw(code, s.invite.salt, s.invite.wrap) : null),
     ]);
+    const hits = rest.slice(0, cands.length), ihits = rest.slice(cands.length);
     if (m) {
       await enterAdmin(await derive(pw, db.master.salt));
-    } else {
+    } else if (hits.some(Boolean)) {
       const i = hits.findIndex(Boolean);
-      if (i < 0) fail('비밀번호가 맞지 않아요.');
       await enterStaff(cands[i][0], hits[i]);
-    }
+    } else if (ihits.some(Boolean)) {
+      const i = ihits.findIndex(Boolean);
+      await enterStaff(invs[i][0], ihits[i], true);   // 초대 코드 → 비밀번호 만들기
+    } else fail('비밀번호(또는 초대 코드)가 맞지 않아요.');
     $('#pw').value = '';
     $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
     startIdle();
@@ -389,7 +402,12 @@ async function hydrateAdmin() {
     entries[p.id] = sortEntries(await Promise.all((db.entries[p.id] || []).map(b => unsealJSON(keys[p.id].key, b))));
     surveys[p.id] = await Promise.all((db.surveys?.[p.id] || []).map(b => unsealJSON(keys[p.id].key, b)));
   }
-  S.keys = keys; S.entries = entries; S.surveys = surveys;
+  const invites = {};
+  for (const p of S.dir) {
+    const iv = db.staff[p.id].invite;
+    if (iv?.codeBox) { try { invites[p.id] = await unsealJSON(S.M, iv.codeBox); } catch {} }
+  }
+  S.keys = keys; S.entries = entries; S.surveys = surveys; S.invites = invites;
   if (S.sel && !S.dir.find(p => p.id === S.sel)) S.sel = sortedDir()[0]?.id || null;
 }
 
@@ -481,7 +499,7 @@ function renderAdmin() {
   const side = list.map(p => {
     const es = S.entries[p.id] || [];
     const meta = es.length ? `면담 ${es.length}회 · 최근 ${fmtDate(es[0].date).slice(0, 10)}` : '아직 면담 기록 없음';
-    const noPw = (!db.staff[p.id].pwSalt ? ' <span class="chip">비밀번호 미설정</span>' : '') +
+    const noPw = (!db.staff[p.id].pwSalt ? (db.staff[p.id].invite ? ' <span class="chip">가입 전</span>' : ' <span class="chip">초대 코드 없음</span>') : '') +
       ((S.surveys[p.id] || []).some(x => x.round === ROUND) ? ' <span class="chip ok">사전 답변</span>' : '');
     return `<button class="staff-btn ${p.id === S.sel ? 'on' : ''}" data-act="sel" data-id="${p.id}">
       <div><span class="nm">${esc(p.name)}</span><span class="tt">${esc(p.title)}</span>${noPw}</div>
@@ -510,10 +528,12 @@ function renderAdmin() {
     main = `<div class="panel">
       <div class="head">
         <div><h2>${esc(sel.name)}<small>${esc(sel.title)}</small>${staffTags(sel) ? ` <span class="chip gray" style="vertical-align:5px">${esc(staffTags(sel))}</span>` : ''}</h2>
-          <div class="sub">${st.pwSalt ? `${esc(sel.name)} ${esc(sel.title)}님 비밀번호로 이 기록만 열람할 수 있어요.` : `비밀번호를 정해 줘야 ${esc(sel.name)} ${esc(sel.title)}님이 기록을 볼 수 있어요.`}</div></div>
+          <div class="sub">${st.pwSalt ? `가입 완료 · ${esc(sel.name)} ${esc(sel.title)}님 본인 비밀번호로 이 기록만 볼 수 있어요.`
+            : st.invite ? `아직 가입 전이에요. [초대 코드]를 전달하면 직원이 직접 비밀번호를 만들어요.`
+            : `[초대 코드]를 만들어 전달하면 직원이 직접 가입해요.`}</div></div>
         <div class="sp"></div>
         <div class="acts">
-          <button class="btn ghost sm" data-act="set-pw">${st.pwSalt ? '비밀번호 변경' : '비밀번호 설정'}</button>
+          <button class="btn ${st.pwSalt ? 'ghost' : 'dark'} sm" data-act="invite">초대 코드</button>
           <button class="btn ghost sm" data-act="edit-staff">정보 수정</button>
           <button class="btn ghost sm" data-act="del-staff">삭제</button>
         </div>
@@ -575,9 +595,9 @@ async function onComposeSubmit(e) {
 }
 
 /* ---------- 직원 ---------- */
-async function enterStaff(id, raw) {
+async function enterStaff(id, raw, signup = false) {
   const key = await importRaw(raw);
-  S = { role: 'staff', id, key, token: null, surveyEdit: null };
+  S = { role: 'staff', id, key, raw, signup, token: null, surveyEdit: null };
   if (db.staff[id].tokenBox) { try { S.token = await unsealJSON(key, db.staff[id].tokenBox); } catch {} }
   if (S.token) { try { await fetchDB(S.token); } catch {} }
   await hydrateStaff();
@@ -591,14 +611,50 @@ async function hydrateStaff() {
   S.surveys = await Promise.all((db.surveys?.[id] || []).map(b => unsealJSON(key, b)));
 }
 
+// 직원 본인 비밀번호 저장 (가입·변경 공통)
+async function saveOwnPw(pw, pw2, msg) {
+  if (pw.length < 6) fail('비밀번호는 6자 이상으로 정해 주세요.');
+  if (pw !== pw2) fail('두 번 입력한 비밀번호가 서로 달라요.');
+  if (!S.token) fail('아직 센터장님이 저장 설정(GitHub 연결)을 마치지 않았어요. 센터장님께 말씀해 주세요.');
+  if (await pwTaken(pw, S.id)) fail('쓸 수 없는 비밀번호예요. 다른 걸로 정해 주세요.');
+  const salt = toB64(rand(16));
+  const wrap = await seal(await derive(pw, salt), S.raw);
+  await commit(msg, n => { n.staff[S.id].pwSalt = salt; n.staff[S.id].wrapPw = wrap; delete n.staff[S.id].invite; });
+}
+
+function renderSignup() {
+  const p = S.profile;
+  $('#app').innerHTML = `<section class="login"><form class="login-card" id="signupForm" autocomplete="off">
+    <div class="brand"><i></i>유진투자증권 서울WM센터</div>
+    <h1>${esc(p.name)} ${esc(p.title)}님,<br>환영해요</h1>
+    <p class="lead">앞으로 쓸 비밀번호를 정해 주세요.<br>센터장님도 모르는 나만의 비밀번호예요.</p>
+    <label class="field"><span>비밀번호</span><input class="input" type="password" name="pw" autocomplete="new-password" required><small>6자 이상</small></label>
+    <label class="field"><span>비밀번호 확인</span><input class="input" type="password" name="pw2" autocomplete="new-password" required></label>
+    <button class="btn primary block">시작하기</button>
+    <div class="err" id="signupErr"></div>
+    <div class="foot">초대 코드는 한 번만 쓸 수 있어요. 이제부터는 이 비밀번호로 들어와요.</div>
+  </form></section>`;
+  const f = $('#signupForm');
+  f.pw.focus();
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = f.querySelector('button'); b.disabled = true; b.textContent = '저장 중…'; $('#signupErr').textContent = '';
+    try {
+      await saveOwnPw(f.pw.value, f.pw2.value, 'staff signup');
+      S.signup = false; render(); toast('가입했어요. 다음부터 이 비밀번호로 들어오세요');
+    } catch (err) { $('#signupErr').textContent = err.message; b.disabled = false; b.textContent = '시작하기'; }
+  });
+}
+
 function renderStaff() {
+  if (S.signup) return renderSignup();
   const { profile: p, entries: es } = S;
   const sv = S.surveys.find(x => x.round === ROUND);
   const pre = S.surveyEdit ? surveyFormHTML(S.surveyEdit) : `<div class="pre ${sv ? 'done' : ''}">
       <div class="pre-l"><div class="pre-k">${ROUND}년 연말 면담 · 사전 질문</div>
         <div class="pre-t">${sv ? `${isoDay(sv.updatedAt)}에 제출했어요. 면담 전까지 언제든 고칠 수 있어요.` : '면담 전에 미리 적어 주시면, 그 내용을 바탕으로 이야기 나눠요.'}</div></div>
       <button class="btn ${sv ? '' : 'primary'}" data-act="survey">${sv ? '보기·수정' : '작성하기'}</button></div>`;
-  $('#app').innerHTML = topbar('') + `<div class="solo">
+  $('#app').innerHTML = topbar('<button class="btn ghost" data-act="own-pw">비밀번호 변경</button>') + `<div class="solo">
     <div class="hello"><h1>${esc(p.name)} ${esc(p.title)}님의 면담 기록</h1>
       <p>센터장님과 ${esc(p.name)} ${esc(p.title)}님만 볼 수 있어요. 지금까지 ${es.length}번 면담했어요.</p></div>
     ${pre}
@@ -669,7 +725,17 @@ async function pwTaken(pw, exceptId) {
   return (await Promise.all(checks)).some(Boolean);
 }
 
-const KIND_LABEL = { sales: '영업직', ops: '업무직' };
+// 초대 코드 기록 — 직원 데이터 키를 코드로 잠그고, 센터장이 다시 볼 수 있게 코드는 센터장 키로 보관
+async function inviteRecord(id, raw) {
+  const code = genCode(), salt = toB64(rand(16));
+  return { invite: { salt, wrap: await seal(await derive(code, salt), raw), codeBox: await sealJSON(S.M, code) } };
+}
+async function makeInvite(id) {
+  const rec = await inviteRecord(id, S.keys[id].raw);
+  await commit('create invite', n => Object.assign(n.staff[id], rec));
+}
+
+const KIND_LABEL ={ sales: '영업직', ops: '업무직' };
 const radios = (name, opts, cur) => `<div class="opts">${opts.map(([v, l]) =>
   `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}" ${cur === v ? 'checked' : ''}><b>${esc(l)}</b></label>`).join('')}</div>`;
 const staffForm = (p = {}) => `<div class="row2">
@@ -700,18 +766,15 @@ const ACTIONS = {
       onOk: async () => { await commit('delete entry', n => { n.entries[sid] = n.entries[sid].filter(b => b.id !== id); }); toast('삭제했어요'); } });
   },
   'add-staff'() {
-    modal({ title: '직원 추가', html: staffForm() + `<label class="field"><span>비밀번호 <small style="display:inline;color:var(--faint)">(나중에 정해도 돼요)</small></span><input class="input" name="pw" type="text"><small>직원에게 직접 알려 주세요. 4자 이상.</small></label>`, ok: '추가',
+    modal({ title: '직원 추가', desc: '추가하면 초대 코드가 바로 만들어져요.', html: staffForm(), ok: '추가',
       onOk: async f => {
-        const info = readStaffForm(f), { name, title } = info, pw = f.pw.value;
-        if (pw && pw.length < 4) fail('비밀번호는 4자 이상으로 정해 주세요.');
-        if (pw && await pwTaken(pw)) fail('이미 다른 사람이 쓰는 비밀번호예요. 다른 걸로 정해 주세요.');
+        const info = readStaffForm(f);
         const id = uid(), raw = rand(32), key = await importRaw(raw);
-        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, info) };
-        if (pw) { rec.pwSalt = toB64(rand(16)); rec.wrapPw = await seal(await derive(pw, rec.pwSalt), raw); }
-        const dir = [...S.dir, { id, ...info, createdAt: new Date().toISOString() }];
-        const dirBox = await sealJSON(S.M, dir);
+        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, info), ...(await inviteRecord(id, raw)) };
+        const dirBox = await sealJSON(S.M, [...S.dir, { id, ...info, createdAt: new Date().toISOString() }]);
         await commit('add staff', n => { n.dir = dirBox; n.staff[id] = rec; n.entries[id] = []; });
-        S.sel = id; render(); toast(`${name} ${title}님을 추가했어요`);
+        S.sel = id; render();
+        setTimeout(() => ACTIONS.invite(id), 30);
       } });
   },
   'edit-staff'() {
@@ -736,19 +799,29 @@ const ACTIONS = {
         toast('삭제했어요');
       } });
   },
-  'set-pw'() {
-    const p = S.dir.find(x => x.id === S.sel), id = p.id;
-    modal({ title: `${p.name} ${p.title}님 비밀번호`, desc: '정한 비밀번호는 직원에게 직접 알려 주세요. 이전 비밀번호는 더 이상 쓸 수 없어요.',
-      html: `<label class="field"><span>새 비밀번호</span><input class="input" name="pw" type="text" minlength="4" required><small>4자 이상. 다른 사람과 겹치지 않게 정해 주세요.</small></label>`, ok: '저장',
-      onOk: async f => {
-        const pw = f.pw.value;
-        if (pw.length < 4) fail('4자 이상으로 정해 주세요.');
-        if (await pwTaken(pw, id)) fail('이미 다른 사람이 쓰는 비밀번호예요. 다른 걸로 정해 주세요.');
-        const salt = toB64(rand(16));
-        const wrap = await seal(await derive(pw, salt), S.keys[id].raw);
-        await commit('set staff password', n => { n.staff[id].pwSalt = salt; n.staff[id].wrapPw = wrap; });
-        toast('비밀번호를 저장했어요');
-      } });
+  invite(id = S.sel) {
+    const p = S.dir.find(x => x.id === id), code = S.invites[id], joined = !!db.staff[id].pwSalt;
+    if (!code) {
+      modal({ title: `${p.name} ${p.title}님 초대 코드 만들기`,
+        desc: joined ? '이미 가입한 직원이에요. 비밀번호를 잊었을 때 새 코드를 주면 다시 비밀번호를 만들 수 있어요.' : '코드를 받은 직원이 처음 들어와서 본인 비밀번호를 직접 정해요.',
+        ok: '만들기', onOk: async () => { await makeInvite(id); setTimeout(() => ACTIONS.invite(id), 30); } });
+      return;
+    }
+    const url = location.origin + location.pathname;
+    const msg = `[서울WM센터 1:1 면담]\n${p.name} ${p.title}님, 면담 기록 사이트 초대 코드예요.\n\n주소: ${url}\n초대 코드: ${fmtCode(code)}\n\n처음 들어갈 때 초대 코드를 넣고 본인 비밀번호를 만들어 주세요. 코드는 한 번만 쓸 수 있어요.`;
+    modal({ title: `${p.name} ${p.title}님 초대 코드`,
+      desc: joined ? '이미 가입했지만, 이 코드로 들어오면 비밀번호를 새로 만들 수 있어요.' : '아래 내용을 메신저로 보내 주세요. 가입하면 코드는 자동으로 사라져요.',
+      html: `<div class="code">${fmtCode(code)}</div><pre class="msg">${esc(msg)}</pre>
+        <button type="button" class="btn ghost sm" id="regen">새 코드로 바꾸기</button>`,
+      ok: '메시지 복사',
+      onOk: async () => { await navigator.clipboard.writeText(msg); toast('복사했어요. 메신저에 붙여넣으세요'); } });
+    $('#regen').onclick = () => { $('#dlg').close(); S.invites[id] = null; ACTIONS.invite(id); };
+  },
+  'own-pw'() {
+    modal({ title: '내 비밀번호 변경', desc: '바꾼 뒤에는 새 비밀번호로만 들어올 수 있어요.',
+      html: `<label class="field"><span>새 비밀번호</span><input class="input" name="pw" type="password" autocomplete="new-password" required><small>6자 이상</small></label>
+        <label class="field"><span>새 비밀번호 확인</span><input class="input" name="pw2" type="password" autocomplete="new-password" required></label>`, ok: '변경',
+      onOk: async f => { await saveOwnPw(f.pw.value, f.pw2.value, 'staff change password'); toast('비밀번호를 바꿨어요'); } });
   },
   token() {
     modal({ title: 'GitHub 연결', desc: `기록은 GitHub 저장소에 암호화되어 저장돼요. 저장하려면 토큰이 한 번 필요해요.${S.token ? '<br><b>지금 연결되어 있어요.</b> 토큰이 만료됐을 때만 다시 넣으면 돼요.' : ''}`,
@@ -782,11 +855,19 @@ const ACTIONS = {
         if (S.token) master.token = await sealJSON(M2, S.token);
         const dirBox = await sealJSON(M2, S.dir);
         const wraps = {};
-        for (const p of S.dir) wraps[p.id] = await seal(M2, S.keys[p.id].raw);
+        const codes = {};
+        for (const p of S.dir) {
+          wraps[p.id] = await seal(M2, S.keys[p.id].raw);
+          if (S.invites[p.id]) codes[p.id] = await sealJSON(M2, S.invites[p.id]);
+        }
         const oldM = S.M;
         S.M = M2;
         try {
-          await commit('change master password', n => { n.master = master; n.dir = dirBox; for (const id in wraps) n.staff[id].wrapM = wraps[id]; });
+          await commit('change master password', n => {
+            n.master = master; n.dir = dirBox;
+            for (const id in wraps) n.staff[id].wrapM = wraps[id];
+            for (const id in codes) if (n.staff[id].invite) n.staff[id].invite.codeBox = codes[id];
+          });
         } catch (err) { S.M = oldM; throw err; }
         toast('비밀번호를 바꿨어요');
       } });
