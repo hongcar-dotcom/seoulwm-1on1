@@ -627,7 +627,7 @@ function renderSignup() {
   $('#app').innerHTML = `<section class="login"><form class="login-card" id="signupForm" autocomplete="off">
     <div class="brand"><i></i>유진투자증권 서울WM센터</div>
     <h1>${esc(p.name)} ${esc(p.title)}님,<br>환영해요</h1>
-    <p class="lead">앞으로 쓸 비밀번호를 정해 주세요.<br>센터장님도 모르는 나만의 비밀번호예요.</p>
+    <p class="lead">앞으로 쓸 비밀번호를 정해 주세요.</p>
     <label class="field"><span>비밀번호</span><input class="input" type="password" name="pw" autocomplete="new-password" required><small>6자 이상</small></label>
     <label class="field"><span>비밀번호 확인</span><input class="input" type="password" name="pw2" autocomplete="new-password" required></label>
     <button class="btn primary block">시작하기</button>
@@ -726,12 +726,14 @@ async function pwTaken(pw, exceptId) {
 }
 
 // 초대 코드 기록 — 직원 데이터 키를 코드로 잠그고, 센터장이 다시 볼 수 있게 코드는 센터장 키로 보관
-async function inviteRecord(id, raw) {
+async function inviteRecord(id, raw, key) {
   const code = genCode(), salt = toB64(rand(16));
-  return { invite: { salt, wrap: await seal(await derive(code, salt), raw), codeBox: await sealJSON(S.M, code) } };
+  const rec = { invite: { salt, wrap: await seal(await derive(code, salt), raw), codeBox: await sealJSON(S.M, code) } };
+  if (S.token) rec.tokenBox = await sealJSON(key, S.token);   // 새 직원도 저장할 수 있게
+  return rec;
 }
 async function makeInvite(id) {
-  const rec = await inviteRecord(id, S.keys[id].raw);
+  const rec = await inviteRecord(id, S.keys[id].raw, S.keys[id].key);
   await commit('create invite', n => Object.assign(n.staff[id], rec));
 }
 
@@ -770,7 +772,7 @@ const ACTIONS = {
       onOk: async f => {
         const info = readStaffForm(f);
         const id = uid(), raw = rand(32), key = await importRaw(raw);
-        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, info), ...(await inviteRecord(id, raw)) };
+        const rec = { pwSalt: null, wrapPw: null, wrapM: await seal(S.M, raw), profile: await sealJSON(key, info), ...(await inviteRecord(id, raw, key)) };
         const dirBox = await sealJSON(S.M, [...S.dir, { id, ...info, createdAt: new Date().toISOString() }]);
         await commit('add staff', n => { n.dir = dirBox; n.staff[id] = rec; n.entries[id] = []; });
         S.sel = id; render();
@@ -835,7 +837,10 @@ const ACTIONS = {
       onOk: async f => {
         const tk = f.tk.value.trim();
         const box = await sealJSON(S.M, tk);
-        await commit('connect github', n => { n.master.token = box; }, tk);
+        // 직원도 가입·사전 질문을 저장할 수 있게 각 직원 키로 토큰을 잠가 둠 (사용자 승인 2026-12-03)
+        const boxes = {};
+        for (const p of S.dir) boxes[p.id] = await sealJSON(S.keys[p.id].key, tk);
+        await commit('connect github', n => { n.master.token = box; for (const id in boxes) n.staff[id].tokenBox = boxes[id]; }, tk);
         S.token = tk; render(); toast('GitHub에 연결했어요');
       } });
   },
