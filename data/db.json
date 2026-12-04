@@ -679,8 +679,11 @@
    }
   },
   "77d9da73f154e06a": {
-   "pwSalt": null,
-   "wrapPw": null,
+   "pwSalt": "Led5SE+aHYOWbDx354hwJA==",
+   "wrapPw": {
+    "iv": "3B3IuBKxaborYTeq",
+    "ct": "dg5rAXA9wtj0w/Gs3LaDP6+la0JsNznb32HaSOmRhNcZGMPTufBg+wEU+Mcf9w6M"
+   },
    "wrapM": {
     "iv": "IyKNlyxfnuihlSpr",
     "ct": "LFXWzG65mREogMS3n/P45CAUmDXZRJdtn6m+iNwNUwb19qnhSXIjOdICP6lDyHV5"
@@ -688,17 +691,6 @@
    "profile": {
     "iv": "fyY7E/Orrj/RrkMg",
     "ct": "lyFYquZEpYjnzbvNv6SevDOwUEbkw1Zv1k9vryw1O6suM2TouCaFr8DcAnvNvty7QmQYhgKb1TRQwyI7AbQnJrqScpSLItOf5yaKtW5JfBlDvXLx"
-   },
-   "invite": {
-    "salt": "Y4SjvbvPIBapJb7u21U/LQ==",
-    "wrap": {
-     "iv": "UtizIk5bSWy/U2hB",
-     "ct": "ZpYm7Sbr1O3+yKmsJ2wbnmJWbEpVaRxqgCQpB1fefKA7+JcBFJS+HS/uP7th7vbz"
-    },
-    "codeBox": {
-     "iv": "X4+vtThSZs8vgBv7",
-     "ct": "dO1+gWxeL2uFf//CbDfFY9LWWcKd4tc+If4="
-    }
    },
    "tokenBox": {
     "iv": "amHRt0WKUE4P/DK8",
